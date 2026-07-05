@@ -41,21 +41,28 @@
   });
 
   // ── Initialization ───────────────────────────────────────────────
-  if (engine.isWatchPage()) engine.applyWithRetries();
-
-  document.addEventListener('yt-navigate-finish', () => {
+  function applyAndHook() {
     if (engine.isWatchPage()) {
       engine.applyWithRetries();
       engine.hookPlayerEvents();
     }
-  });
+  }
 
-  document.addEventListener('yt-page-data-updated', () => {
-    if (engine.isWatchPage()) {
-      engine.applyWithRetries();
+  applyAndHook();
+
+  document.addEventListener('yt-navigate-finish', applyAndHook);
+  document.addEventListener('yt-page-data-updated', applyAndHook);
+
+  // YouTube Music: player persists across pages — re-apply on song changes
+  if (engine.isYouTubeMusic()) {
+    document.addEventListener('yt-page-data-fetched', applyAndHook);
+    const waitForPlayer = setInterval(() => {
+      const player = document.getElementById('movie_player');
+      if (!player) return;
+      clearInterval(waitForPlayer);
       engine.hookPlayerEvents();
-    }
-  });
+    }, 1000);
+  }
 
   // Signal readiness to content script
   window.postMessage({ type: MSG.READY }, '*');

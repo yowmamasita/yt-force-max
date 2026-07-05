@@ -19,12 +19,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://www.youtube.com/*"],
+      "matches": ["*://www.youtube.com/*", "*://music.youtube.com/*"],
       "js": ["src/content-script.js"],
       "run_at": "document_idle"
     },
     {
-      "matches": ["*://www.youtube.com/*"],
+      "matches": ["*://www.youtube.com/*", "*://music.youtube.com/*"],
       "js": ["src/page-script.js"],
       "world": "MAIN",
       "run_at": "document_idle"

@@ -5,6 +5,7 @@
 // @description  Forces preferred quality (including Premium enhanced bitrate) and theatre mode on every YouTube video
 // @author       Ben Adrian Sarmiento
 // @match        *://www.youtube.com/*
+// @match        *://music.youtube.com/*
 // @run-at       document-idle
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -182,6 +183,7 @@
 
     function forceTheatreMode() {
       if (!getSettings().theatre) return true;
+      if (isYouTubeMusic()) return true;
 
       const page = document.querySelector('ytd-watch-flexy');
       if (!page) return false;
@@ -217,6 +219,8 @@
     }
 
     function forceVoiceBoost() {
+      if (isYouTubeMusic()) return true;
+
       const config = getSettings();
       const player = document.getElementById('movie_player');
       if (!player || !player.setVoiceBoostUserPreference) return true;
@@ -244,10 +248,25 @@
 
     function forceBestAudio() {
       const config = getSettings();
+      if (!config.bestAudio) return true;
+
+      if (isYouTubeMusic()) {
+        const app = document.querySelector('ytmusic-app');
+        if (!app?.handleServiceEndpoint) return false;
+        const cfg = window.ytcfg?.data_;
+        if (cfg?.AUDIO_QUALITY === 'AUDIO_QUALITY_HIGH') return true;
+        app.handleServiceEndpoint({
+          setSettingEndpoint: {
+            settingItemId: '304',
+            intValue: '3',
+            settingItemIdForClient: 'MUSIC_WEB_AUDIO_QUALITY',
+          },
+        });
+        return true;
+      }
+
       const player = document.getElementById('movie_player');
       if (!player || !player.setUserAudioQualitySetting) return true;
-
-      if (!config.bestAudio) return true;
 
       // Audio quality settings: 0 = auto, 1 = low, 2 = normal, 3 = high
       const current = player.getUserAudioQualitySetting?.();
@@ -258,6 +277,8 @@
     }
 
     function forceAmbientMode() {
+      if (isYouTubeMusic()) return true;
+
       const config = getSettings();
       const page = document.querySelector('ytd-watch-flexy');
       if (!page) return false;
@@ -274,7 +295,14 @@
       return false;
     }
 
+    function isYouTubeMusic() {
+      return window.location.hostname === 'music.youtube.com';
+    }
+
     function isWatchPage() {
+      if (isYouTubeMusic()) {
+        return !!document.getElementById('movie_player');
+      }
       return window.location.pathname === '/watch';
     }
 
@@ -366,6 +394,7 @@
     return {
       applyWithRetries,
       hookPlayerEvents,
+      isYouTubeMusic,
       isWatchPage,
       forceQuality,
       forceTheatreMode,
@@ -387,6 +416,11 @@
       quality: GM_getValue('quality', 'max'),
       theatre: GM_getValue('theatre', true),
       preferPremium: GM_getValue('preferPremium', true),
+      playbackSpeed: GM_getValue('playbackSpeed', 1),
+      voiceBoost: GM_getValue('voiceBoost', false),
+      stableVolume: GM_getValue('stableVolume', true),
+      bestAudio: GM_getValue('bestAudio', true),
+      ambientMode: GM_getValue('ambientMode', true),
     };
   }
 
@@ -480,19 +514,25 @@
   });
 
   // ── Initialization ───────────────────────────────────────────────
-  engine.applyWithRetries();
-
-  document.addEventListener('yt-navigate-finish', () => {
+  function applyAndHook() {
     if (engine.isWatchPage()) {
       engine.applyWithRetries();
       engine.hookPlayerEvents();
     }
-  });
+  }
 
-  document.addEventListener('yt-page-data-updated', () => {
-    if (engine.isWatchPage()) {
-      engine.applyWithRetries();
+  applyAndHook();
+
+  document.addEventListener('yt-navigate-finish', applyAndHook);
+  document.addEventListener('yt-page-data-updated', applyAndHook);
+
+  if (engine.isYouTubeMusic()) {
+    document.addEventListener('yt-page-data-fetched', applyAndHook);
+    const waitForPlayer = setInterval(() => {
+      const player = document.getElementById('movie_player');
+      if (!player) return;
+      clearInterval(waitForPlayer);
       engine.hookPlayerEvents();
-    }
-  });
+    }, 1000);
+  }
 })();

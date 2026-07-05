@@ -108,7 +108,7 @@ test.describe('createYTForceMax', () => {
   test('exports expected API surface', () => {
     const engine = createYTForceMax(() => ({ quality: 'max', theatre: true, preferPremium: true }));
     const expectedKeys = [
-      'applyWithRetries', 'hookPlayerEvents', 'isWatchPage',
+      'applyWithRetries', 'hookPlayerEvents', 'isYouTubeMusic', 'isWatchPage',
       'forceQuality', 'forceTheatreMode', 'forcePlaybackSpeed',
       'forceVoiceBoost', 'forceStableVolume', 'forceBestAudio',
       'forceAmbientMode', 'getPlaybackInfo',

@@ -166,6 +166,7 @@ function createYTForceMax(getSettings) {
 
   function forceTheatreMode() {
     if (!getSettings().theatre) return true;
+    if (isYouTubeMusic()) return true;
 
     const page = document.querySelector('ytd-watch-flexy');
     if (!page) return false;
@@ -201,6 +202,8 @@ function createYTForceMax(getSettings) {
   }
 
   function forceVoiceBoost() {
+    if (isYouTubeMusic()) return true;
+
     const config = getSettings();
     const player = document.getElementById('movie_player');
     if (!player || !player.setVoiceBoostUserPreference) return true;
@@ -228,10 +231,25 @@ function createYTForceMax(getSettings) {
 
   function forceBestAudio() {
     const config = getSettings();
+    if (!config.bestAudio) return true;
+
+    if (isYouTubeMusic()) {
+      const app = document.querySelector('ytmusic-app');
+      if (!app?.handleServiceEndpoint) return false;
+      const cfg = window.ytcfg?.data_;
+      if (cfg?.AUDIO_QUALITY === 'AUDIO_QUALITY_HIGH') return true;
+      app.handleServiceEndpoint({
+        setSettingEndpoint: {
+          settingItemId: '304',
+          intValue: '3',
+          settingItemIdForClient: 'MUSIC_WEB_AUDIO_QUALITY',
+        },
+      });
+      return true;
+    }
+
     const player = document.getElementById('movie_player');
     if (!player || !player.setUserAudioQualitySetting) return true;
-
-    if (!config.bestAudio) return true;
 
     // Audio quality settings: 0 = auto, 1 = low, 2 = normal, 3 = high
     const current = player.getUserAudioQualitySetting?.();
@@ -242,6 +260,8 @@ function createYTForceMax(getSettings) {
   }
 
   function forceAmbientMode() {
+    if (isYouTubeMusic()) return true;
+
     const config = getSettings();
     const page = document.querySelector('ytd-watch-flexy');
     if (!page) return false;
@@ -258,7 +278,14 @@ function createYTForceMax(getSettings) {
     return false;
   }
 
+  function isYouTubeMusic() {
+    return window.location.hostname === 'music.youtube.com';
+  }
+
   function isWatchPage() {
+    if (isYouTubeMusic()) {
+      return !!document.getElementById('movie_player');
+    }
     return window.location.pathname === '/watch';
   }
 
@@ -350,6 +377,7 @@ function createYTForceMax(getSettings) {
   return {
     applyWithRetries,
     hookPlayerEvents,
+    isYouTubeMusic,
     isWatchPage,
     forceQuality,
     forceTheatreMode,

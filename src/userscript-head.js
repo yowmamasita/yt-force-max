@@ -5,6 +5,7 @@
 // @description  Forces preferred quality (including Premium enhanced bitrate) and theatre mode on every YouTube video
 // @author       Ben Adrian Sarmiento
 // @match        *://www.youtube.com/*
+// @match        *://music.youtube.com/*
 // @run-at       document-idle
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -21,6 +22,11 @@
       quality: GM_getValue('quality', 'max'),
       theatre: GM_getValue('theatre', true),
       preferPremium: GM_getValue('preferPremium', true),
+      playbackSpeed: GM_getValue('playbackSpeed', 1),
+      voiceBoost: GM_getValue('voiceBoost', false),
+      stableVolume: GM_getValue('stableVolume', true),
+      bestAudio: GM_getValue('bestAudio', true),
+      ambientMode: GM_getValue('ambientMode', true),
     };
   }
 
@@ -114,19 +120,25 @@
   });
 
   // ── Initialization ───────────────────────────────────────────────
-  engine.applyWithRetries();
-
-  document.addEventListener('yt-navigate-finish', () => {
+  function applyAndHook() {
     if (engine.isWatchPage()) {
       engine.applyWithRetries();
       engine.hookPlayerEvents();
     }
-  });
+  }
 
-  document.addEventListener('yt-page-data-updated', () => {
-    if (engine.isWatchPage()) {
-      engine.applyWithRetries();
+  applyAndHook();
+
+  document.addEventListener('yt-navigate-finish', applyAndHook);
+  document.addEventListener('yt-page-data-updated', applyAndHook);
+
+  if (engine.isYouTubeMusic()) {
+    document.addEventListener('yt-page-data-fetched', applyAndHook);
+    const waitForPlayer = setInterval(() => {
+      const player = document.getElementById('movie_player');
+      if (!player) return;
+      clearInterval(waitForPlayer);
       engine.hookPlayerEvents();
-    }
-  });
+    }, 1000);
+  }
 })();

@@ -79,6 +79,20 @@ test.describe('Cross-file consistency', () => {
     expect(extractDefaults(popupJs)).toBe(extractDefaults(contentScript));
   });
 
+  test('manifest content_scripts match both youtube.com and music.youtube.com', () => {
+    const manifest = JSON.parse(readFile('extension/manifest.json'));
+    for (const cs of manifest.content_scripts) {
+      expect(cs.matches).toContain('*://www.youtube.com/*');
+      expect(cs.matches).toContain('*://music.youtube.com/*');
+    }
+  });
+
+  test('userscript @match includes both youtube.com and music.youtube.com', () => {
+    const userscript = readFile('src/userscript-head.js');
+    expect(userscript).toContain('@match        *://www.youtube.com/*');
+    expect(userscript).toContain('@match        *://music.youtube.com/*');
+  });
+
   test('source templates still contain // @include core.js marker', () => {
     const templates = ['src/extension-page.js', 'src/userscript-head.js'];
     for (const tpl of templates) {
