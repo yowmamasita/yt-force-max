@@ -95,6 +95,47 @@ button:hover {
   overflow-y: auto;
 }
 
+hr {
+  border: none;
+  border-top: 1px solid #5f6368;
+  margin: 12px 0;
+}
+
+.speed-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.speed-input input[type="number"] {
+  width: 80px;
+  padding: 6px 8px;
+  background: #303134;
+  border: 1px solid #5f6368;
+  border-radius: 4px;
+  color: #e8eaed;
+  font-size: 13px;
+}
+
+.speed-input input[type="number"]:focus {
+  outline: none;
+  border-color: #8ab4f8;
+}
+
+.speed-suffix {
+  color: #9aa0a6;
+  font-size: 13px;
+}
+
+.inline-btn {
+  width: auto;
+  min-width: 28px;
+  padding: 4px 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+
 .hidden {
   display: none;
 }

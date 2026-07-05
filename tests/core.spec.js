@@ -109,7 +109,9 @@ test.describe('createYTForceMax', () => {
     const engine = createYTForceMax(() => ({ quality: 'max', theatre: true, preferPremium: true }));
     const expectedKeys = [
       'applyWithRetries', 'hookPlayerEvents', 'isWatchPage',
-      'forceQuality', 'forceTheatreMode', 'getPlaybackInfo',
+      'forceQuality', 'forceTheatreMode', 'forcePlaybackSpeed',
+      'forceVoiceBoost', 'forceStableVolume', 'forceBestAudio',
+      'forceAmbientMode', 'getPlaybackInfo',
       'ITAG_DB', 'QUALITY_LABELS', 'QUALITY_KEYS',
     ];
     for (const key of expectedKeys) {

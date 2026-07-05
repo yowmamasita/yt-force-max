@@ -179,6 +179,85 @@ function createYTForceMax(getSettings) {
     return false;
   }
 
+  function forcePlaybackSpeed() {
+    const config = getSettings();
+    const rate = parseFloat(config.playbackSpeed);
+    if (!rate || rate === 1) return true;
+
+    const player = document.getElementById('movie_player');
+    if (!player) return false;
+
+    const availableRates = player.getAvailablePlaybackRates?.() ?? [];
+    if (availableRates.includes(rate)) {
+      player.setPlaybackRate(rate);
+      return player.getPlaybackRate() === rate;
+    }
+
+    // For rates beyond YouTube's limit, set directly on the video element
+    const video = document.querySelector('video');
+    if (!video) return false;
+    video.playbackRate = rate;
+    return Math.abs(video.playbackRate - rate) < 0.01;
+  }
+
+  function forceVoiceBoost() {
+    const config = getSettings();
+    const player = document.getElementById('movie_player');
+    if (!player || !player.setVoiceBoostUserPreference) return true;
+
+    const target = config.voiceBoost ? 1 : 0;
+    const current = player.getVoiceBoostUserPreference?.();
+    if (current === target) return true;
+
+    player.setVoiceBoostUserPreference(target);
+    return true;
+  }
+
+  function forceStableVolume() {
+    const config = getSettings();
+    const player = document.getElementById('movie_player');
+    if (!player || !player.setDrcUserPreference) return true;
+
+    const target = config.stableVolume ? 1 : 0;
+    const current = player.getDrcUserPreference?.();
+    if (current === target) return true;
+
+    player.setDrcUserPreference(target);
+    return true;
+  }
+
+  function forceBestAudio() {
+    const config = getSettings();
+    const player = document.getElementById('movie_player');
+    if (!player || !player.setUserAudioQualitySetting) return true;
+
+    if (!config.bestAudio) return true;
+
+    // Audio quality settings: 0 = auto, 1 = low, 2 = normal, 3 = high
+    const current = player.getUserAudioQualitySetting?.();
+    if (current === 3) return true;
+
+    player.setUserAudioQualitySetting(3);
+    return true;
+  }
+
+  function forceAmbientMode() {
+    const config = getSettings();
+    const page = document.querySelector('ytd-watch-flexy');
+    if (!page) return false;
+
+    const isActive = page.hasAttribute('cinematics-active');
+    if (config.ambientMode === isActive) return true;
+
+    const player = document.getElementById('movie_player');
+    if (player?.updateCinematicSettings) {
+      player.updateCinematicSettings({ enabled: config.ambientMode });
+      return true;
+    }
+
+    return false;
+  }
+
   function isWatchPage() {
     return window.location.pathname === '/watch';
   }
@@ -189,6 +268,11 @@ function createYTForceMax(getSettings) {
     let attempts = 0;
     let qualityDone = false;
     let theatreDone = false;
+    let speedDone = false;
+    let voiceBoostDone = false;
+    let stableVolumeDone = false;
+    let bestAudioDone = false;
+    let ambientDone = false;
 
     activeInterval = setInterval(() => {
       if (!isWatchPage()) {
@@ -199,9 +283,16 @@ function createYTForceMax(getSettings) {
 
       if (!qualityDone) qualityDone = forceQuality();
       if (!theatreDone) theatreDone = forceTheatreMode();
+      if (!speedDone) speedDone = forcePlaybackSpeed();
+      if (!voiceBoostDone) voiceBoostDone = forceVoiceBoost();
+      if (!stableVolumeDone) stableVolumeDone = forceStableVolume();
+      if (!bestAudioDone) bestAudioDone = forceBestAudio();
+      if (!ambientDone) ambientDone = forceAmbientMode();
 
       attempts++;
-      if ((qualityDone && theatreDone) || attempts > 60) {
+      const allDone = qualityDone && theatreDone && speedDone &&
+        voiceBoostDone && stableVolumeDone && bestAudioDone && ambientDone;
+      if (allDone || attempts > 60) {
         clearInterval(activeInterval);
         activeInterval = null;
       }
@@ -216,6 +307,7 @@ function createYTForceMax(getSettings) {
     player.addEventListener('onStateChange', (state) => {
       if (state === 1 || state === 3) {
         forceQuality();
+        forcePlaybackSpeed();
       }
     });
   }
@@ -230,6 +322,8 @@ function createYTForceMax(getSettings) {
     const itag = stats.fmt;
     const itagInfo = ITAG_DB[itag];
 
+    const video = document.querySelector('video');
+
     return {
       quality,
       itag,
@@ -237,6 +331,10 @@ function createYTForceMax(getSettings) {
       resolution: `${stats.vw ?? '?'}x${stats.vh ?? '?'}`,
       bandwidth: stats.lbw ? (parseInt(stats.lbw) / 1e6).toFixed(1) + ' Mbps' : '?',
       optimalFormat: stats.optimal_format ?? '?',
+      playbackRate: video?.playbackRate ?? player.getPlaybackRate?.() ?? '?',
+      voiceBoost: player.getVoiceBoostUserPreference?.() === 1 ? 'ON' : 'OFF',
+      drcState: player.getDrcUserPreference?.() === 1 ? 'ON' : 'OFF',
+      audioQuality: player.getUserAudioQualitySetting?.() ?? '?',
       qualityData: qualityData.map((q) => ({
         quality: q.quality,
         qualityLabel: q.qualityLabel,
@@ -255,6 +353,11 @@ function createYTForceMax(getSettings) {
     isWatchPage,
     forceQuality,
     forceTheatreMode,
+    forcePlaybackSpeed,
+    forceVoiceBoost,
+    forceStableVolume,
+    forceBestAudio,
+    forceAmbientMode,
     getPlaybackInfo,
     ITAG_DB,
     QUALITY_LABELS,

@@ -13,6 +13,11 @@
     quality: 'max',
     theatre: true,
     preferPremium: true,
+    playbackSpeed: 1,
+    voiceBoost: false,
+    stableVolume: true,
+    bestAudio: true,
+    ambientMode: true,
   };
 
   // ── Push settings to page script ────────────────────────────────

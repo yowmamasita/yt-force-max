@@ -5,11 +5,22 @@
     quality: 'max',
     theatre: true,
     preferPremium: true,
+    playbackSpeed: 1,
+    voiceBoost: false,
+    stableVolume: true,
+    bestAudio: true,
+    ambientMode: true,
   };
 
   const qualityEl = document.getElementById('quality');
   const theatreEl = document.getElementById('theatre');
   const premiumEl = document.getElementById('preferPremium');
+  const speedEl = document.getElementById('playbackSpeed');
+  const speedResetEl = document.getElementById('speedReset');
+  const voiceBoostEl = document.getElementById('voiceBoost');
+  const stableVolumeEl = document.getElementById('stableVolume');
+  const bestAudioEl = document.getElementById('bestAudio');
+  const ambientModeEl = document.getElementById('ambientMode');
   const infoBtn = document.getElementById('info-btn');
   const infoOutput = document.getElementById('info-output');
 
@@ -18,6 +29,11 @@
     qualityEl.value = items.quality;
     theatreEl.checked = items.theatre;
     premiumEl.checked = items.preferPremium;
+    speedEl.value = items.playbackSpeed;
+    voiceBoostEl.checked = items.voiceBoost;
+    stableVolumeEl.checked = items.stableVolume;
+    bestAudioEl.checked = items.bestAudio;
+    ambientModeEl.checked = items.ambientMode;
   });
 
   // ── Save on change ──────────────────────────────────────────────
@@ -31,6 +47,32 @@
 
   premiumEl.addEventListener('change', () => {
     chrome.storage.local.set({ preferPremium: premiumEl.checked });
+  });
+
+  speedEl.addEventListener('change', () => {
+    const val = parseFloat(speedEl.value);
+    if (val > 0) chrome.storage.local.set({ playbackSpeed: val });
+  });
+
+  speedResetEl.addEventListener('click', () => {
+    speedEl.value = 1;
+    chrome.storage.local.set({ playbackSpeed: 1 });
+  });
+
+  voiceBoostEl.addEventListener('change', () => {
+    chrome.storage.local.set({ voiceBoost: voiceBoostEl.checked });
+  });
+
+  stableVolumeEl.addEventListener('change', () => {
+    chrome.storage.local.set({ stableVolume: stableVolumeEl.checked });
+  });
+
+  bestAudioEl.addEventListener('change', () => {
+    chrome.storage.local.set({ bestAudio: bestAudioEl.checked });
+  });
+
+  ambientModeEl.addEventListener('change', () => {
+    chrome.storage.local.set({ ambientMode: ambientModeEl.checked });
   });
 
   // ── Playback info ───────────────────────────────────────────────
@@ -73,6 +115,9 @@
     }
     out += `\nResolution: ${info.resolution}`;
     out += `\nBandwidth: ${info.bandwidth}`;
+    out += `\nSpeed: ${info.playbackRate ?? '?'}x`;
+    out += `\nVoice Boost: ${info.voiceBoost ?? '?'}`;
+    out += `\nStable Volume (DRC): ${info.drcState ?? '?'}`;
 
     if (info.qualityData?.length) {
       out += '\n\n── Available Qualities ──\n';
@@ -88,7 +133,12 @@
     out += '\n── Settings ──\n';
     out += `Quality: ${info.settings.quality}\n`;
     out += `Theatre: ${info.settings.theatre ? 'ON' : 'OFF'}\n`;
-    out += `Premium: ${info.settings.preferPremium ? 'ON' : 'OFF'}`;
+    out += `Premium: ${info.settings.preferPremium ? 'ON' : 'OFF'}\n`;
+    out += `Speed: ${info.settings.playbackSpeed}\n`;
+    out += `Voice Boost: ${info.settings.voiceBoost ? 'ON' : 'OFF'}\n`;
+    out += `Stable Volume: ${info.settings.stableVolume ? 'ON' : 'OFF'}\n`;
+    out += `Best Audio: ${info.settings.bestAudio ? 'ON' : 'OFF'}\n`;
+    out += `Ambient Mode: ${info.settings.ambientMode ? 'ON' : 'OFF'}`;
 
     return out;
   }

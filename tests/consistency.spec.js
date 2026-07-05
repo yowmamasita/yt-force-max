@@ -19,24 +19,26 @@ function loadCore() {
 }
 
 test.describe('Cross-file consistency', () => {
-  test('popup option values match core.js QUALITY_KEYS', () => {
+  test('popup quality option values match core.js QUALITY_KEYS', () => {
     const { QUALITY_KEYS } = loadCore();
     const popupHtml = readFile('extension/popup/popup.html');
 
-    // Extract option values from the quality select
-    const valueMatches = [...popupHtml.matchAll(/<option\s+value="([^"]+)"/g)];
+    // Extract option values from the quality select only (between id="quality" and </select>)
+    const qualitySelect = popupHtml.match(/<select id="quality">([\s\S]*?)<\/select>/)?.[1] ?? '';
+    const valueMatches = [...qualitySelect.matchAll(/<option\s+value="([^"]+)"/g)];
     const popupValues = valueMatches.map((m) => m[1]);
 
     expect(popupValues.length).toBe(QUALITY_KEYS.length);
     expect(popupValues).toEqual(QUALITY_KEYS);
   });
 
-  test('popup option text matches core.js QUALITY_LABELS', () => {
+  test('popup quality option text matches core.js QUALITY_LABELS', () => {
     const { QUALITY_LABELS } = loadCore();
     const popupHtml = readFile('extension/popup/popup.html');
 
-    // Extract option text content
-    const optionMatches = [...popupHtml.matchAll(/<option\s+value="([^"]+)">([^<]+)<\/option>/g)];
+    // Extract option text from the quality select only
+    const qualitySelect = popupHtml.match(/<select id="quality">([\s\S]*?)<\/select>/)?.[1] ?? '';
+    const optionMatches = [...qualitySelect.matchAll(/<option\s+value="([^"]+)">([^<]+)<\/option>/g)];
     for (const [, value, text] of optionMatches) {
       expect(text, `label for ${value}`).toBe(QUALITY_LABELS[value]);
     }

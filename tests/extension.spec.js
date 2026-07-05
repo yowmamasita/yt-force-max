@@ -14,7 +14,7 @@ const isCI = !!process.env.CI;
 // ── 4K test video (public, known 4K): Big Buck Bunny ──
 const VIDEO_4K = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
 // ── 1080p test video (for Premium enhanced bitrate test) ──
-const VIDEO_1080 = 'https://www.youtube.com/watch?v=jNQXAC9IVRw';
+const VIDEO_1080 = 'https://www.youtube.com/watch?v=9bZkp7q19f0';
 
 /**
  * Parse Netscape cookie file into Playwright cookie objects

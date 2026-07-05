@@ -37,6 +37,45 @@
       </label>
     </div>
 
+    <hr>
+
+    <div class="setting">
+      <label for="playbackSpeed">Playback Speed</label>
+      <div class="speed-input">
+        <input type="number" id="playbackSpeed" min="0.1" max="16" step="0.05" value="1" placeholder="1">
+        <span class="speed-suffix">x</span>
+        <button id="speedReset" class="inline-btn" title="Reset to default">&#x21ba;</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label class="toggle">
+        <input type="checkbox" id="voiceBoost">
+        <span>Voice boost</span>
+      </label>
+    </div>
+
+    <div class="setting">
+      <label class="toggle">
+        <input type="checkbox" id="stableVolume">
+        <span>Stable volume</span>
+      </label>
+    </div>
+
+    <div class="setting">
+      <label class="toggle">
+        <input type="checkbox" id="bestAudio">
+        <span>Best audio quality</span>
+      </label>
+    </div>
+
+    <div class="setting">
+      <label class="toggle">
+        <input type="checkbox" id="ambientMode">
+        <span>Ambient mode</span>
+      </label>
+    </div>
+
     <button id="info-btn">Show Playback Info</button>
     <pre id="info-output" class="hidden"></pre>
   </div>
