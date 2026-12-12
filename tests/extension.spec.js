@@ -422,7 +422,7 @@ test.describe('YouTube playback', () => {
     // Start on a video
     await page.goto(VIDEO_4K, { waitUntil: 'domcontentloaded' });
     await dismissConsent(page);
-    await waitForPlayer(page);
+    await waitForPlayer(page, 30_000);
 
     // SPA-navigate to a different video by clicking a sidebar suggestion
     // or by programmatically navigating via YouTube's SPA router
@@ -433,27 +433,24 @@ test.describe('YouTube playback', () => {
       a.click();
     }, VIDEO_1080);
 
-    // Wait for the URL to change
-    await page.waitForURL('**/watch**', { timeout: 15_000 });
-
-    // Wait for the new video's player to be ready
+    const videoId = new URL(VIDEO_1080).searchParams.get('v');
+    await page.waitForURL(url => url.searchParams.get('v') === videoId, {
+      waitUntil: 'commit',
+      timeout: 15_000,
+    });
     await waitForPlayer(page, 30_000);
 
-    // Wait for quality to be forced on the new video
-    await page.waitForFunction(
-      () => {
-        const p = document.getElementById('movie_player');
-        const q = p?.getPlaybackQuality?.();
-        return q && q !== 'auto' && q !== 'unknown';
-      },
-      { timeout: 30_000 }
-    );
-
-    const quality = await getQuality(page);
-    const levels = await getAvailableLevels(page);
-    const expected = levels.filter((l) => l !== 'auto')[0];
-    console.log(`SPA nav - Quality: ${quality}, Expected: ${expected}`);
-    expect(quality).toBe(expected);
+    // Both videos use /watch. During the transition the old player can still
+    // be present, and the new one can start at 720p before max is applied.
+    await expect.poll(() => page.evaluate(() => {
+      const player = document.getElementById('movie_player');
+      const best = player?.getAvailableQualityLevels?.()?.find(q => q !== 'auto');
+      return {
+        videoId: player?.getVideoData?.().video_id,
+        quality: player?.getPlaybackQuality?.(),
+        best,
+      };
+    }), { timeout: 30_000 }).toEqual({ videoId, quality: 'hd1080', best: 'hd1080' });
 
     await page.close();
   });
