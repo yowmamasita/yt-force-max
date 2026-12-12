@@ -103,3 +103,21 @@ test.describe('Cross-file consistency', () => {
     }
   });
 });
+
+test('Playwright has a Chromium download for the E2E runner', () => {
+  const { execFileSync } = require('node:child_process');
+  const job = readFile('.github/workflows/ci.yml').split('\n  e2e:')[1];
+  const runner = job.match(/runs-on:\s*ubuntu-([\d.]+|latest)/)?.[1];
+  // Replay the platform used by ubuntu-latest when the installer failed.
+  const observed = readFile('tests/fixtures/ci-49036648312.txt').match(/ubuntu[\d.]+-x64/)?.[0];
+  const platform = runner === 'latest' ? observed : `ubuntu${runner}-x64`;
+  expect(platform).toMatch(/^ubuntu\d+\.\d+-x64$/);
+
+  const cli = path.join(path.dirname(require.resolve('playwright-core/package.json')), 'cli.js');
+  const plan = execFileSync(process.execPath, [cli, 'install', 'chromium', '--dry-run'], {
+    env: { ...process.env, PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: platform },
+    encoding: 'utf8',
+  });
+  // Unsupported platforms still print install locations and exit successfully.
+  expect(plan.split('\n\n')[0]).toMatch(/Download url:\s+https:/i);
+});
