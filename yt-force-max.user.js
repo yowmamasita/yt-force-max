@@ -5,6 +5,7 @@
 // @description  Forces preferred quality (including Premium enhanced bitrate) and theatre mode on every YouTube video
 // @author       Ben Adrian Sarmiento
 // @match        *://www.youtube.com/*
+// @match        *://m.youtube.com/*
 // @match        *://music.youtube.com/*
 // @run-at       document-idle
 // @grant        GM_getValue

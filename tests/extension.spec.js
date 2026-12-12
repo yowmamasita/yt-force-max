@@ -537,3 +537,25 @@ test.describe('Premium enhanced bitrate', () => {
     await page.close();
   });
 });
+
+test('both scripts exchange settings on a mobile watch page', async () => {
+  const { context } = await launchWithExtension();
+  try {
+    const page = await context.newPage();
+    await page.route('**/*', route => route.fulfill({
+      contentType: 'text/html',
+      body: `<script>
+        window.messages = [];
+        addEventListener('message', e => {
+          if (e.source === window) window.messages.push(e.data.type);
+        });
+      </script><div id="movie_player"></div>`,
+    }));
+    await page.goto('https://m.youtube.com/watch?v=aqz-KE-bpKQ');
+    await expect.poll(() => page.evaluate(() => window.messages)).toEqual(
+      expect.arrayContaining(['YT_FORCE_MAX__READY', 'YT_FORCE_MAX__SETTINGS'])
+    );
+  } finally {
+    await context.close();
+  }
+});
